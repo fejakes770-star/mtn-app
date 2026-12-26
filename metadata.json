@@ -1,0 +1,6 @@
+{
+  "name": "My Football News",
+  "description": "Live football news, match scores, fixtures, video highlights, transfer rumours and league statistics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

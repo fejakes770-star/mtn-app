@@ -1,0 +1,868 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe user profile preferences, followed teams/players, avatar selection, and notification settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "handle": {
+          "type": "string",
+          "description": "User handle without leading @.",
+          "maxLength": 40
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short user bio tagline.",
+          "maxLength": 160
+        },
+        "avatarMode": {
+          "type": "string",
+          "description": "Selected avatar mode.",
+          "enum": ["provider", "cartoon"]
+        },
+        "cartoonPlayerId": {
+          "type": "string",
+          "description": "Player ID used for offline cartoon profile avatar.",
+          "maxLength": 128
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Provider photo URL when avatarMode is provider.",
+          "maxLength": 2048
+        },
+        "language": {
+          "type": "string",
+          "description": "Selected app language label.",
+          "maxLength": 40
+        },
+        "favoriteClubId": {
+          "type": "string",
+          "description": "Favorite club ID or 'none'.",
+          "maxLength": 128
+        },
+        "followSetupCompleted": {
+          "type": "boolean",
+          "description": "Whether the user completed initial Follow setup."
+        },
+        "followedClubIds": {
+          "type": "array",
+          "description": "Bounded list of followed club IDs."
+        },
+        "followedPlayerIds": {
+          "type": "array",
+          "description": "Bounded list of followed player IDs."
+        },
+        "notificationSettings": {
+          "type": "object",
+          "description": "Notification preference switches."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "avatarMode", "createdAt", "updatedAt"]
+    },
+    "UserPrivateAccount": {
+      "title": "UserPrivateAccount",
+      "description": "Isolated PII document storing user email and authentication provider metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 256
+        },
+        "providerId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "createdAt", "updatedAt"]
+    },
+    "SavedItem": {
+      "title": "SavedItem",
+      "description": "A saved news article or highlight video belonging to a user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["news", "video"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "timeLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "youtubeId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "channel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "views": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "league": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "savedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "itemId", "kind", "title", "savedAt"]
+    },
+    "HistoryItem": {
+      "title": "HistoryItem",
+      "description": "User activity history item across comments/likes, watched videos, and viewed pages.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "historyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["comment_like", "video", "view"]
+        },
+        "subType": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "league": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "historyId", "category", "title", "createdAt"]
+    },
+    "FeedbackSubmission": {
+      "title": "FeedbackSubmission",
+      "description": "User rating, feedback, or contact message submitted from the app menu.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["rating", "feedback", "contact"]
+        },
+        "rating": {
+          "type": "number"
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "kind", "createdAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Delegated admin role assignment controlled by the Super Administrator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 256
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "editor", "moderator"]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "DataSource": {
+      "title": "DataSource",
+      "description": "Website or YouTube channel source polled by the AI ingestion agents.",
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["website", "youtube"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 2048
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "league": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "priority": {
+          "type": "number"
+        },
+        "pollIntervalMinutes": {
+          "type": "number"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "aiCurate": {
+          "type": "boolean"
+        },
+        "itemsFetched": {
+          "type": "number"
+        },
+        "lastStatus": {
+          "type": "string",
+          "enum": ["idle", "ok", "error"]
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["sourceId", "kind", "name", "url", "active", "createdAt", "updatedAt"]
+    },
+    "AdPlacement": {
+      "title": "AdPlacement",
+      "description": "Monetization ad slot configuration across Football News app screens.",
+      "type": "object",
+      "properties": {
+        "placementId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "screen": {
+          "type": "string",
+          "enum": ["Home", "News Feed", "Article", "Matches", "Videos", "Stats"]
+        },
+        "format": {
+          "type": "string",
+          "enum": ["Banner", "Native", "Video"]
+        },
+        "position": {
+          "type": "string",
+          "enum": ["Top of Screen", "Inline Feed", "Bottom of Screen", "Sticky Footer", "Full Screen"]
+        },
+        "network": {
+          "type": "string",
+          "enum": ["AdMob", "Google AdSense", "Meta Audience Network", "Direct Sponsor"]
+        },
+        "unitId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "brandTitle": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "ctaLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "targetUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "inactive"]
+        },
+        "impressions": {
+          "type": "number"
+        },
+        "clicks": {
+          "type": "number"
+        },
+        "revenue": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["placementId", "name", "screen", "format", "position", "network", "status", "createdAt", "updatedAt"]
+    },
+    "ManagedNews": {
+      "title": "ManagedNews",
+      "description": "Admin-published or curated football news article.",
+      "type": "object",
+      "properties": {
+        "newsId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "snippet": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "league": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["newsId", "title", "category", "status", "createdAt", "updatedAt"]
+    },
+    "BroadcastNotification": {
+      "title": "BroadcastNotification",
+      "description": "Breaking news or matchday broadcast alert created in the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "notifId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "audience": {
+          "type": "string",
+          "enum": ["all", "subscribers", "epl", "laliga", "uefa"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["breaking", "normal"]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["notifId", "title", "message", "audience", "priority", "active", "createdAt"]
+    },
+    "AdminConfig": {
+      "title": "AdminConfig",
+      "description": "Global Admin automation, monetization network, and app configuration.",
+      "type": "object",
+      "properties": {
+        "settingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "appTitle": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "maintenanceMode": {
+          "type": "boolean"
+        },
+        "autoIngestWebsites": {
+          "type": "boolean"
+        },
+        "autoCurateVideos": {
+          "type": "boolean"
+        },
+        "crawlCadenceMinutes": {
+          "type": "number"
+        },
+        "adsEnabled": {
+          "type": "boolean"
+        },
+        "adMobAppId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "adSensePublisherId": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "globalAdCapPerScreen": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["settingId", "updatedAt"]
+    },
+    "AutomationRun": {
+      "title": "AutomationRun",
+      "description": "Execution summary of a manual or scheduled AI source ingestion run.",
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trigger": {
+          "type": "string",
+          "enum": ["manual", "scheduled"]
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["all", "website", "youtube"]
+        },
+        "sourcesScanned": {
+          "type": "number"
+        },
+        "itemsImported": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "partial", "error"]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["runId", "trigger", "scope", "sourcesScanned", "itemsImported", "status", "createdAt"]
+    },
+    "HomeCategory": {
+      "title": "HomeCategory",
+      "description": "Homepage top category navigation button managed by Admin.",
+      "type": "object",
+      "properties": {
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "order": {
+          "type": "number"
+        },
+        "placement": {
+          "type": "string",
+          "enum": ["top", "transfers_menu"]
+        },
+        "matchType": {
+          "type": "string",
+          "enum": ["all", "tag", "league", "keyword"]
+        },
+        "matchValue": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["categoryId", "label", "order", "placement", "matchType", "active", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Privacy-safe non-contact public profile shown when clicking a commenter or fan chat user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "handle": {
+          "type": "string",
+          "description": "Public handle without leading @.",
+          "maxLength": 40
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short public bio.",
+          "maxLength": 160
+        },
+        "avatarMode": {
+          "type": "string",
+          "description": "Selected avatar mode.",
+          "enum": ["provider", "cartoon"]
+        },
+        "cartoonPlayerId": {
+          "type": "string",
+          "description": "Player ID used for offline cartoon profile avatar.",
+          "maxLength": 128
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Provider photo URL when avatarMode is provider.",
+          "maxLength": 2048
+        },
+        "favoriteClubId": {
+          "type": "string",
+          "description": "Favorite club ID or 'none'.",
+          "maxLength": 128
+        },
+        "followedClubIds": {
+          "type": "array",
+          "description": "Bounded list of followed club IDs."
+        },
+        "followedPlayerIds": {
+          "type": "array",
+          "description": "Bounded list of followed player IDs."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "avatarMode", "updatedAt"]
+    },
+    "UserDeviceToken": {
+      "title": "UserDeviceToken",
+      "description": "Owner-private FCM device token and notification preference mirror for push delivery.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tokenId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["web", "android", "ios"]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "followedTeamsOnly": {
+          "type": "boolean"
+        },
+        "favoriteClubId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "followedClubIds": {
+          "type": "array",
+          "description": "Bounded list of followed club IDs for targeted push filtering."
+        },
+        "userAgent": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "tokenId", "token", "platform", "enabled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-scoped user profile, settings, and followed teams/players (Admin readable)."
+    },
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-contact public profile cards viewable by other readers and match chat fans."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateAccount" },
+      "description": "Isolated PII document for authenticated user email and provider info."
+    },
+    "/users/{userId}/fcm_tokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/UserDeviceToken" },
+      "description": "Owner-private FCM device registration tokens mirrored with notification preferences."
+    },
+    "/users/{userId}/saved_items/{itemId}": {
+      "schema": { "$ref": "#/entities/SavedItem" },
+      "description": "Saved news articles and saved highlight videos for a user."
+    },
+    "/users/{userId}/history_items/{historyId}": {
+      "schema": { "$ref": "#/entities/HistoryItem" },
+      "description": "User activity history entries for comments/likes, videos, and views."
+    },
+    "/feedback_submissions/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackSubmission" },
+      "description": "User feedback, ratings, and support messages (owner & Admin readable)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Authorized admin role entries managed by Super Admin."
+    },
+    "/ai_sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/DataSource" },
+      "description": "Websites and YouTube channels managed for AI news & video ingestion."
+    },
+    "/ad_placements/{placementId}": {
+      "schema": { "$ref": "#/entities/AdPlacement" },
+      "description": "App monetization ad slot placements readable by app clients and writable by admins."
+    },
+    "/admin_news/{newsId}": {
+      "schema": { "$ref": "#/entities/ManagedNews" },
+      "description": "Curated and published football articles managed by Admin."
+    },
+    "/admin_notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/BroadcastNotification" },
+      "description": "Broadcast notifications pushed to the app by Admin."
+    },
+    "/admin_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminConfig" },
+      "description": "Global Admin and monetization configuration."
+    },
+    "/automation_runs/{runId}": {
+      "schema": { "$ref": "#/entities/AutomationRun" },
+      "description": "Audit log of AI agent sync runs."
+    },
+    "/admin_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/HomeCategory" },
+      "description": "Homepage top liners category tabs configurable from the Admin Panel."
+    }
+  }
+}

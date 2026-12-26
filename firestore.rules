@@ -1,0 +1,917 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'fejakes770@gmail.com';
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || (
+        isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidNotificationSettings(settings) {
+      return settings is map
+        && settings.keys().hasOnly([
+          'enabled',
+          'followedTeamsOnly',
+          'goalsAndKickoff',
+          'matchReminders',
+          'breakingNews',
+          'videoHighlights',
+          'chatAlerts',
+          'defaultMatchTab',
+          'offlineAutoSync'
+        ])
+        && (!('enabled' in settings) || settings.enabled is bool)
+        && (!('followedTeamsOnly' in settings) || settings.followedTeamsOnly is bool)
+        && (!('goalsAndKickoff' in settings) || settings.goalsAndKickoff is bool)
+        && (!('matchReminders' in settings) || settings.matchReminders is bool)
+        && (!('breakingNews' in settings) || settings.breakingNews is bool)
+        && (!('videoHighlights' in settings) || settings.videoHighlights is bool)
+        && (!('chatAlerts' in settings) || settings.chatAlerts is bool)
+        && (!('offlineAutoSync' in settings) || settings.offlineAutoSync is bool)
+        && (!('defaultMatchTab' in settings) || (settings.defaultMatchTab in ['All', 'Follow', 'Top']));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'avatarMode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'handle',
+          'bio',
+          'avatarMode',
+          'cartoonPlayerId',
+          'photoUrl',
+          'language',
+          'favoriteClubId',
+          'followSetupCompleted',
+          'followedClubIds',
+          'followedPlayerIds',
+          'notificationSettings',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && (!('handle' in data) || (data.handle is string && data.handle.size() <= 40))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 160))
+        && data.avatarMode in ['provider', 'cartoon']
+        && (!('cartoonPlayerId' in data) || (data.cartoonPlayerId is string && data.cartoonPlayerId.size() <= 128))
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 2048))
+        && (!('language' in data) || (data.language is string && data.language.size() <= 40))
+        && (!('favoriteClubId' in data) || (data.favoriteClubId is string && data.favoriteClubId.size() <= 128))
+        && (!('followSetupCompleted' in data) || data.followSetupCompleted is bool)
+        && (!('followedClubIds' in data) || (
+          data.followedClubIds is list
+          && data.followedClubIds.size() <= 120
+          && (data.followedClubIds.size() == 0 || (data.followedClubIds[0] is string && data.followedClubIds[0].size() <= 128))
+        ))
+        && (!('followedPlayerIds' in data) || (
+          data.followedPlayerIds is list
+          && data.followedPlayerIds.size() <= 200
+          && (data.followedPlayerIds.size() == 0 || (data.followedPlayerIds[0] is string && data.followedPlayerIds[0].size() <= 128))
+        ))
+        && (!('notificationSettings' in data) || isValidNotificationSettings(data.notificationSettings))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'providerId', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && isValidId(data.uid)
+        && (!('email' in data) || (data.email is string && data.email.size() <= 256))
+        && (!('providerId' in data) || (data.providerId is string && data.providerId.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFcmToken(data, userId, tokenId) {
+      return data.keys().hasAll(['uid', 'tokenId', 'token', 'platform', 'enabled', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'tokenId',
+          'token',
+          'platform',
+          'enabled',
+          'followedTeamsOnly',
+          'favoriteClubId',
+          'followedClubIds',
+          'userAgent',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.tokenId is string
+        && data.tokenId == tokenId
+        && isValidId(data.tokenId)
+        && data.token is string
+        && data.token.size() >= 1
+        && data.token.size() <= 4096
+        && data.platform in ['web', 'android', 'ios']
+        && data.enabled is bool
+        && (!('followedTeamsOnly' in data) || data.followedTeamsOnly is bool)
+        && (!('favoriteClubId' in data) || (data.favoriteClubId is string && data.favoriteClubId.size() <= 128))
+        && (!('followedClubIds' in data) || (
+          data.followedClubIds is list
+          && data.followedClubIds.size() <= 120
+          && (data.followedClubIds.size() == 0 || (data.followedClubIds[0] is string && data.followedClubIds[0].size() <= 128))
+        ))
+        && (!('userAgent' in data) || (data.userAgent is string && data.userAgent.size() <= 300))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'avatarMode', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'handle',
+          'bio',
+          'avatarMode',
+          'cartoonPlayerId',
+          'photoUrl',
+          'favoriteClubId',
+          'followedClubIds',
+          'followedPlayerIds',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && (!('handle' in data) || (data.handle is string && data.handle.size() <= 40))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 160))
+        && data.avatarMode in ['provider', 'cartoon']
+        && (!('cartoonPlayerId' in data) || (data.cartoonPlayerId is string && data.cartoonPlayerId.size() <= 128))
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 2048))
+        && (!('favoriteClubId' in data) || (data.favoriteClubId is string && data.favoriteClubId.size() <= 128))
+        && (!('followedClubIds' in data) || (
+          data.followedClubIds is list
+          && data.followedClubIds.size() <= 120
+          && (data.followedClubIds.size() == 0 || (data.followedClubIds[0] is string && data.followedClubIds[0].size() <= 128))
+        ))
+        && (!('followedPlayerIds' in data) || (
+          data.followedPlayerIds is list
+          && data.followedPlayerIds.size() <= 200
+          && (data.followedPlayerIds.size() == 0 || (data.followedPlayerIds[0] is string && data.followedPlayerIds[0].size() <= 128))
+        ))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedItem(data, userId, itemId) {
+      return data.keys().hasAll(['uid', 'itemId', 'kind', 'title', 'savedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'itemId',
+          'kind',
+          'title',
+          'subtitle',
+          'image',
+          'category',
+          'timeLabel',
+          'youtubeId',
+          'channel',
+          'views',
+          'league',
+          'savedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.itemId is string
+        && data.itemId == itemId
+        && isValidId(data.itemId)
+        && data.kind in ['news', 'video']
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 300
+        && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 200))
+        && (!('image' in data) || (data.image is string && data.image.size() <= 2048))
+        && (!('category' in data) || (data.category is string && data.category.size() <= 80))
+        && (!('timeLabel' in data) || (data.timeLabel is string && data.timeLabel.size() <= 80))
+        && (!('youtubeId' in data) || (data.youtubeId is string && data.youtubeId.size() <= 64))
+        && (!('channel' in data) || (data.channel is string && data.channel.size() <= 120))
+        && (!('views' in data) || (data.views is string && data.views.size() <= 40))
+        && (!('league' in data) || (data.league is string && data.league.size() <= 80))
+        && data.savedAt is timestamp;
+    }
+
+    function isValidHistoryItem(data, userId, historyId) {
+      return data.keys().hasAll(['uid', 'historyId', 'category', 'title', 'createdAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'historyId',
+          'category',
+          'subType',
+          'targetId',
+          'title',
+          'detail',
+          'image',
+          'league',
+          'createdAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.historyId is string
+        && data.historyId == historyId
+        && isValidId(data.historyId)
+        && data.category in ['comment_like', 'video', 'view']
+        && (!('subType' in data) || (data.subType is string && data.subType.size() <= 40))
+        && (!('targetId' in data) || (data.targetId is string && data.targetId.size() <= 128))
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 300
+        && (!('detail' in data) || (data.detail is string && data.detail.size() <= 500))
+        && (!('image' in data) || (data.image is string && data.image.size() <= 2048))
+        && (!('league' in data) || (data.league is string && data.league.size() <= 80))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFeedbackSubmission(data) {
+      return data.keys().hasAll(['uid', 'kind', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'kind', 'rating', 'subject', 'message', 'createdAt'])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.kind in ['rating', 'feedback', 'contact']
+        && (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5))
+        && (!('subject' in data) || (data.subject is string && data.subject.size() <= 160))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 1000))
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminRole(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'active', 'addedBy', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == adminUid
+        && isValidId(data.uid)
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 256
+        && data.role in ['super_admin', 'editor', 'moderator']
+        && data.active is bool
+        && (!('addedBy' in data) || (data.addedBy is string && data.addedBy.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDataSource(data, sourceId) {
+      return data.keys().hasAll(['sourceId', 'kind', 'name', 'url', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'sourceId',
+          'kind',
+          'name',
+          'url',
+          'category',
+          'league',
+          'priority',
+          'pollIntervalMinutes',
+          'active',
+          'aiCurate',
+          'itemsFetched',
+          'lastStatus',
+          'lastSyncedAt',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.sourceId is string
+        && data.sourceId == sourceId
+        && isValidId(data.sourceId)
+        && data.kind in ['website', 'youtube']
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.url is string && data.url.size() >= 8 && data.url.size() <= 2048
+        && (!('category' in data) || (data.category is string && data.category.size() <= 80))
+        && (!('league' in data) || (data.league is string && data.league.size() <= 80))
+        && (!('priority' in data) || (data.priority is number && data.priority >= 1 && data.priority <= 3))
+        && (!('pollIntervalMinutes' in data) || (data.pollIntervalMinutes is number && data.pollIntervalMinutes >= 1 && data.pollIntervalMinutes <= 1440))
+        && data.active is bool
+        && (!('aiCurate' in data) || data.aiCurate is bool)
+        && (!('itemsFetched' in data) || (data.itemsFetched is number && data.itemsFetched >= 0))
+        && (!('lastStatus' in data) || (data.lastStatus in ['idle', 'ok', 'error']))
+        && (!('lastSyncedAt' in data) || (data.lastSyncedAt is string && data.lastSyncedAt.size() <= 64))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdPlacement(data, placementId) {
+      return data.keys().hasAll([
+          'placementId',
+          'name',
+          'screen',
+          'format',
+          'position',
+          'network',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'placementId',
+          'name',
+          'screen',
+          'format',
+          'position',
+          'network',
+          'unitId',
+          'brandTitle',
+          'ctaLabel',
+          'targetUrl',
+          'status',
+          'impressions',
+          'clicks',
+          'revenue',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.placementId is string
+        && data.placementId == placementId
+        && isValidId(data.placementId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.screen in ['Home', 'News Feed', 'Article', 'Matches', 'Videos', 'Stats']
+        && data.format in ['Banner', 'Native', 'Video']
+        && data.position in ['Top of Screen', 'Inline Feed', 'Bottom of Screen', 'Sticky Footer', 'Full Screen']
+        && data.network in ['AdMob', 'Google AdSense', 'Meta Audience Network', 'Direct Sponsor']
+        && (!('unitId' in data) || (data.unitId is string && data.unitId.size() <= 160))
+        && (!('brandTitle' in data) || (data.brandTitle is string && data.brandTitle.size() <= 100))
+        && (!('ctaLabel' in data) || (data.ctaLabel is string && data.ctaLabel.size() <= 40))
+        && (!('targetUrl' in data) || (data.targetUrl is string && data.targetUrl.size() <= 2048))
+        && data.status in ['active', 'inactive']
+        && (!('impressions' in data) || (data.impressions is number && data.impressions >= 0))
+        && (!('clicks' in data) || (data.clicks is number && data.clicks >= 0))
+        && (!('revenue' in data) || (data.revenue is number && data.revenue >= 0))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidManagedNews(data, newsId) {
+      return data.keys().hasAll(['newsId', 'title', 'category', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'newsId',
+          'title',
+          'snippet',
+          'body',
+          'category',
+          'league',
+          'source',
+          'sourceUrl',
+          'image',
+          'featured',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.newsId is string
+        && data.newsId == newsId
+        && isValidId(data.newsId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 300
+        && (!('snippet' in data) || (data.snippet is string && data.snippet.size() <= 600))
+        && (!('body' in data) || (data.body is string && data.body.size() <= 8000))
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 40
+        && (!('league' in data) || (data.league is string && data.league.size() <= 80))
+        && (!('source' in data) || (data.source is string && data.source.size() <= 120))
+        && (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 2048))
+        && (!('image' in data) || (data.image is string && data.image.size() <= 2048))
+        && (!('featured' in data) || data.featured is bool)
+        && data.status in ['published', 'draft', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBroadcastNotification(data, notifId) {
+      return data.keys().hasAll(['notifId', 'title', 'message', 'audience', 'priority', 'active', 'createdAt'])
+        && data.keys().hasOnly(['notifId', 'title', 'message', 'audience', 'priority', 'active', 'createdAt'])
+        && data.notifId is string
+        && data.notifId == notifId
+        && isValidId(data.notifId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 500
+        && data.audience in ['all', 'subscribers', 'epl', 'laliga', 'uefa']
+        && data.priority in ['breaking', 'normal']
+        && data.active is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminConfig(data, settingId) {
+      return data.keys().hasAll(['settingId', 'updatedAt'])
+        && data.keys().hasOnly([
+          'settingId',
+          'appTitle',
+          'maintenanceMode',
+          'autoIngestWebsites',
+          'autoCurateVideos',
+          'crawlCadenceMinutes',
+          'adsEnabled',
+          'adMobAppId',
+          'adSensePublisherId',
+          'globalAdCapPerScreen',
+          'updatedAt'
+        ])
+        && data.settingId is string
+        && data.settingId == settingId
+        && isValidId(data.settingId)
+        && (!('appTitle' in data) || (data.appTitle is string && data.appTitle.size() <= 100))
+        && (!('maintenanceMode' in data) || data.maintenanceMode is bool)
+        && (!('autoIngestWebsites' in data) || data.autoIngestWebsites is bool)
+        && (!('autoCurateVideos' in data) || data.autoCurateVideos is bool)
+        && (!('crawlCadenceMinutes' in data) || (data.crawlCadenceMinutes is number && data.crawlCadenceMinutes >= 1 && data.crawlCadenceMinutes <= 1440))
+        && (!('adsEnabled' in data) || data.adsEnabled is bool)
+        && (!('adMobAppId' in data) || (data.adMobAppId is string && data.adMobAppId.size() <= 160))
+        && (!('adSensePublisherId' in data) || (data.adSensePublisherId is string && data.adSensePublisherId.size() <= 160))
+        && (!('globalAdCapPerScreen' in data) || (data.globalAdCapPerScreen is number && data.globalAdCapPerScreen >= 0 && data.globalAdCapPerScreen <= 20))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAutomationRun(data, runId) {
+      return data.keys().hasAll([
+          'runId',
+          'trigger',
+          'scope',
+          'sourcesScanned',
+          'itemsImported',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'runId',
+          'trigger',
+          'scope',
+          'sourcesScanned',
+          'itemsImported',
+          'status',
+          'summary',
+          'createdAt'
+        ])
+        && data.runId is string
+        && data.runId == runId
+        && isValidId(data.runId)
+        && data.trigger in ['manual', 'scheduled']
+        && data.scope in ['all', 'website', 'youtube']
+        && data.sourcesScanned is number && data.sourcesScanned >= 0
+        && data.itemsImported is number && data.itemsImported >= 0
+        && data.status in ['success', 'partial', 'error']
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 400))
+        && data.createdAt == request.time;
+    }
+
+    function isValidHomeCategory(data, categoryId) {
+      return data.keys().hasAll([
+          'categoryId',
+          'label',
+          'order',
+          'placement',
+          'matchType',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'categoryId',
+          'label',
+          'order',
+          'placement',
+          'matchType',
+          'matchValue',
+          'active',
+          'isDefault',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.categoryId is string
+        && data.categoryId == categoryId
+        && isValidId(data.categoryId)
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 40
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.placement in ['top', 'transfers_menu']
+        && data.matchType in ['all', 'tag', 'league', 'keyword']
+        && (!('matchValue' in data) || (data.matchValue is string && data.matchValue.size() <= 80))
+        && data.active is bool
+        && (!('isDefault' in data) || data.isDefault is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Connection check doc
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admin roles collection (only Super Admin can grant/revoke secondary admins)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid)
+        && isSuperAdmin()
+        && isValidAdminRole(incoming(), adminUid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(adminUid)
+        && isSuperAdmin()
+        && isValidAdminRole(incoming(), adminUid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role', 'active', 'addedBy', 'updatedAt']);
+      allow delete: if isValidId(adminUid) && isSuperAdmin();
+    }
+
+    // AI Data Sources (Websites & YouTube Channels managed in Admin Panel)
+    match /ai_sources/{sourceId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(sourceId)
+        && isAdmin()
+        && isValidDataSource(incoming(), sourceId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(sourceId)
+        && isAdmin()
+        && isValidDataSource(incoming(), sourceId)
+        && incoming().sourceId == existing().sourceId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'kind',
+          'name',
+          'url',
+          'category',
+          'league',
+          'priority',
+          'pollIntervalMinutes',
+          'active',
+          'aiCurate',
+          'itemsFetched',
+          'lastStatus',
+          'lastSyncedAt',
+          'notes',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(sourceId) && isAdmin();
+    }
+
+    // Monetization Ad Placements (public app reads active slot layout; only Admin edits)
+    match /ad_placements/{placementId} {
+      allow get, list: if true;
+      allow create: if isValidId(placementId)
+        && isAdmin()
+        && isValidAdPlacement(incoming(), placementId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(placementId)
+        && isAdmin()
+        && isValidAdPlacement(incoming(), placementId)
+        && incoming().placementId == existing().placementId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'screen',
+          'format',
+          'position',
+          'network',
+          'unitId',
+          'brandTitle',
+          'ctaLabel',
+          'targetUrl',
+          'status',
+          'impressions',
+          'clicks',
+          'revenue',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(placementId) && isAdmin();
+    }
+
+    // Curated News Management
+    match /admin_news/{newsId} {
+      allow get, list: if true;
+      allow create: if isValidId(newsId)
+        && isAdmin()
+        && isValidManagedNews(incoming(), newsId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(newsId)
+        && isAdmin()
+        && isValidManagedNews(incoming(), newsId)
+        && incoming().newsId == existing().newsId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'snippet',
+          'body',
+          'category',
+          'league',
+          'source',
+          'sourceUrl',
+          'image',
+          'featured',
+          'status',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(newsId) && isAdmin();
+    }
+
+    // Admin Broadcast Notifications
+    match /admin_notifications/{notifId} {
+      allow get, list: if true;
+      allow create: if isValidId(notifId)
+        && isAdmin()
+        && isValidBroadcastNotification(incoming(), notifId)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(notifId)
+        && isAdmin()
+        && isValidBroadcastNotification(incoming(), notifId)
+        && incoming().notifId == existing().notifId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'message', 'audience', 'priority', 'active']);
+      allow delete: if isValidId(notifId) && isAdmin();
+    }
+
+    // Global Admin & Monetization Config
+    match /admin_settings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId in ['public_ads', 'public_app'] || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId)
+        && isAdmin()
+        && isValidAdminConfig(incoming(), settingId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && isAdmin()
+        && isValidAdminConfig(incoming(), settingId)
+        && incoming().settingId == existing().settingId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'appTitle',
+          'maintenanceMode',
+          'autoIngestWebsites',
+          'autoCurateVideos',
+          'crawlCadenceMinutes',
+          'adsEnabled',
+          'adMobAppId',
+          'adSensePublisherId',
+          'globalAdCapPerScreen',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // AI Automation Audit Logs
+    match /automation_runs/{runId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(runId)
+        && isAdmin()
+        && isValidAutomationRun(incoming(), runId);
+      allow update: if false;
+      allow delete: if isValidId(runId) && isAdmin();
+    }
+
+    // Homepage Top Categories (public read for Home Navigation; Admin full CRUD)
+    match /admin_categories/{categoryId} {
+      allow get, list: if true;
+      allow create: if isValidId(categoryId)
+        && isAdmin()
+        && isValidHomeCategory(incoming(), categoryId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId)
+        && isAdmin()
+        && isValidHomeCategory(incoming(), categoryId)
+        && incoming().categoryId == existing().categoryId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'label',
+          'order',
+          'placement',
+          'matchType',
+          'matchValue',
+          'active',
+          'isDefault',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // Privacy-safe non-contact public profile cards viewable by clicking commenters/chatters
+    match /public_profiles/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'handle',
+          'bio',
+          'avatarMode',
+          'cartoonPlayerId',
+          'photoUrl',
+          'favoriteClubId',
+          'followedClubIds',
+          'followedPlayerIds',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // User profile & preferences (owner-scoped, plus Admin list/get for Audience management)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'handle',
+          'bio',
+          'avatarMode',
+          'cartoonPlayerId',
+          'photoUrl',
+          'language',
+          'favoriteClubId',
+          'followSetupCompleted',
+          'followedClubIds',
+          'followedPlayerIds',
+          'notificationSettings',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Isolated PII account metadata (owner only)
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'account' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && docId == 'account'
+          && isOwner(userId)
+          && isValidPrivateAccount(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && docId == 'account'
+          && isOwner(userId)
+          && isValidPrivateAccount(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'email',
+            'providerId',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && docId == 'account' && isOwner(userId);
+      }
+
+      // Owner-private FCM device registration tokens & push preferences
+      match /fcm_tokens/{tokenId} {
+        allow get: if isValidId(userId) && isValidId(tokenId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(tokenId)
+          && isOwner(userId)
+          && isValidFcmToken(incoming(), userId, tokenId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(tokenId)
+          && isOwner(userId)
+          && isValidFcmToken(incoming(), userId, tokenId)
+          && incoming().uid == existing().uid
+          && incoming().tokenId == existing().tokenId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'token',
+            'platform',
+            'enabled',
+            'followedTeamsOnly',
+            'favoriteClubId',
+            'followedClubIds',
+            'userAgent',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(tokenId) && isOwner(userId);
+      }
+
+      // Saved news & videos
+      match /saved_items/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && isValidSavedItem(incoming(), userId, itemId)
+          && incoming().savedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && isValidSavedItem(incoming(), userId, itemId)
+          && incoming().uid == existing().uid
+          && incoming().itemId == existing().itemId
+          && incoming().savedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'kind',
+            'title',
+            'subtitle',
+            'image',
+            'category',
+            'timeLabel',
+            'youtubeId',
+            'channel',
+            'views',
+            'league',
+            'savedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+      }
+
+      // Activity history (comments/likes, videos, views)
+      match /history_items/{historyId} {
+        allow get: if isValidId(userId) && isValidId(historyId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(historyId)
+          && isOwner(userId)
+          && isValidHistoryItem(incoming(), userId, historyId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(historyId) && isOwner(userId);
+      }
+    }
+
+    // Feedback, ratings, contact submissions
+    match /feedback_submissions/{feedbackId} {
+      allow get: if isValidId(feedbackId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(feedbackId)
+        && isSignedIn()
+        && isValidFeedbackSubmission(incoming());
+      allow update: if false;
+      allow delete: if isValidId(feedbackId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+    }
+  }
+}

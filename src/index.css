@@ -1,0 +1,951 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@plugin "tailwindcss-animate";
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 140 81% 36%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 20% 98%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 350 89% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 140 81% 36%;
+    --chart-1: 140 81% 36%;
+    --chart-2: 199 89% 48%;
+    --chart-3: 43 96% 56%;
+    --chart-4: 12 76% 61%;
+    --chart-5: 262 83% 58%;
+    --radius: 0.75rem;
+    --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sidebar-background: 210 20% 98%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 140 81% 36%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 96%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 140 81% 36%;
+  }
+
+  .dark {
+    --background: 0 0% 7.06%;
+    --foreground: 0 0% 96.1%;
+    --card: 0 0% 11.76%;
+    --card-foreground: 0 0% 96.1%;
+    --popover: 0 0% 11.76%;
+    --popover-foreground: 0 0% 96.1%;
+    --primary: 151 100% 45%;
+    --primary-foreground: 0 0% 4%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 90%;
+    --muted: 0 0% 11.76%;
+    --muted-foreground: 0 0% 47.8%;
+    --accent: 0 0% 12%;
+    --accent-foreground: 0 0% 96.1%;
+    --destructive: 350 89% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 12%;
+    --input: 0 0% 14%;
+    --ring: 151 100% 45%;
+    --chart-1: 151 100% 45%;
+    --chart-2: 199 89% 48%;
+    --chart-3: 43 96% 56%;
+    --chart-4: 12 76% 61%;
+    --chart-5: 262 83% 58%;
+    --sidebar-background: 0 0% 9%;
+    --sidebar-foreground: 0 0% 96.1%;
+    --sidebar-primary: 151 100% 45%;
+    --sidebar-primary-foreground: 0 0% 4%;
+    --sidebar-accent: 0 0% 12%;
+    --sidebar-accent-foreground: 0 0% 96.1%;
+    --sidebar-border: 0 0% 12%;
+    --sidebar-ring: 151 100% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: contain;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  html.dark {
+    background-color: #000000;
+  }
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+  [data-swipe-carousel="true"] {
+    touch-action: pan-y;
+  }
+}
+
+/* ============================================================================
+   WHITE SCREEN MODE (Light Mode Specification)
+   - Background: #FFFFFF
+   - Section Split Line: #E5E7E9
+   - News and other boxes Divider Line anywhere in the app: #E5E5E5
+   - All text becomes black (#000000) across standard and GUI-matched views
+   ============================================================================ */
+
+html.light,
+html.light body {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+/* White surfaces for dark-coded screens, sheets, dropdowns, and cards */
+html.light :is(
+  .bg-\[\#121212\],
+  .bg-\[\#121212\]\/98,
+  .bg-\[\#121212\]\/95,
+  .bg-\[\#121212\]\/90,
+  .bg-\[\#121212\]\/70,
+  .bg-\[\#121212\]\/40,
+  .bg-\[\#1E1E1E\],
+  .bg-\[\#1E1E1E\]\/95,
+  .bg-\[\#1B1B1B\],
+  .bg-\[\#181818\],
+  .bg-\[\#161616\],
+  .bg-\[\#161616\]\/95,
+  .bg-\[\#191919\],
+  .bg-\[\#1a1a1a\],
+  .bg-\[\#1A1A1A\],
+  .bg-\[\#141414\],
+  .bg-\[\#0A0A0A\],
+  .bg-\[\#0A0A0A\]\/95,
+  .bg-\[\#0a0a0a\],
+  .bg-\[\#0a0a0a\]\/95,
+  .bg-\[\#0d0d0d\],
+  .bg-\[\#0d0d0d\]\/95,
+  .bg-\[\#0E0E0E\],
+  .bg-\[\#040c12\],
+  .bg-\[\#050f17\],
+  .bg-\[\#050f17\]\/95
+):not(:where([data-preserve-dark="true"], [data-preserve-dark="true"] *, [data-admin-panel="true"], [data-admin-panel="true"] *, [data-box-track="true"], [data-stat-track="true"], [data-pill-surface="true"], [data-mfn-exact="true"], [data-mfn-exact="true"] *)) {
+  background-color: #FFFFFF !important;
+}
+
+/* White overlay fade gradients (Onboarding bottom Done/Next sticky bars) */
+html.light .from-\[\#121212\] {
+  --tw-gradient-from: #FFFFFF !important;
+}
+
+html.light .via-\[\#121212\]\/90 {
+  --tw-gradient-via: rgba(255, 255, 255, 0.92) !important;
+}
+
+/* Follow welcome GUI cards & backdrop fade in White Screen Mode */
+html.light .follow-feature-card {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border-color: #E5E5E5 !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light .follow-hero-fade {
+  background: linear-gradient(to bottom, transparent 0%, rgba(255, 255, 255, 0.2) 55%, #FFFFFF 100%) !important;
+}
+
+html.light .follow-bottom-backdrop {
+  opacity: 0.25 !important;
+}
+
+html.light .follow-bottom-fade {
+  background: linear-gradient(to bottom, #FFFFFF 0%, rgba(255, 255, 255, 0.72) 55%, transparent 100%) !important;
+}
+
+/* Subtle interactive control surfaces, search inputs, pill trays, and icon circles in Light Mode */
+html.light :is(
+  .bg-\[\#1c1c1c\],
+  .bg-\[\#222222\],
+  .bg-\[\#232323\],
+  .bg-\[\#242424\],
+  .bg-\[\#242424\]\/95,
+  .bg-\[\#262626\],
+  .bg-\[\#272727\],
+  .bg-\[\#282828\],
+  .bg-\[\#2a2a2a\],
+  .bg-\[\#2A2A2A\],
+  .bg-\[\#333333\],
+  .bg-white\/\[0\.06\],
+  .bg-white\/\[0\.07\],
+  .bg-white\/\[0\.08\],
+  .bg-white\/10,
+  [data-pill-surface="true"],
+  .hover\:bg-\[\#191919\]:hover,
+  .hover\:bg-\[\#222222\]:hover,
+  .hover\:bg-\[\#232323\]:hover,
+  .hover\:bg-\[\#242424\]:hover,
+  .hover\:bg-\[\#252525\]:hover,
+  .hover\:bg-\[\#262626\]:hover,
+  .hover\:bg-\[\#272727\]:hover,
+  .hover\:bg-\[\#282828\]:hover,
+  .hover\:bg-\[\#333333\]:hover
+):not(:where([data-preserve-dark="true"], [data-preserve-dark="true"] *, [data-admin-panel="true"], [data-admin-panel="true"] *, [data-app-top-bar="true"] *, [data-stat-track="true"])) {
+  background-color: #F3F4F6 !important;
+}
+
+/* Light Mode off-state toggle switch track */
+html.light .toggle-track-off:not(:where([data-admin-panel="true"] *)) {
+  background-color: #CBD5E1 !important;
+}
+
+/* Loading skeletons stay visible on #FFFFFF Light Mode screens */
+html.light .animate-pulse:not(:where([data-preserve-dark="true"], [data-preserve-dark="true"] *, [data-admin-panel="true"], [data-admin-panel="true"] *, .bg-\[\#22c55e\])) {
+  background-color: #E5E7EB !important;
+}
+
+/* Decorative horizontal lines (ClubFixtures month flanking lines, GoalScorers center divider) */
+html.light :is(.bg-white\/25, .bg-white\/85):not(:where([data-preserve-dark="true"], [data-preserve-dark="true"] *, [data-admin-panel="true"], [data-admin-panel="true"] *)) {
+  background-color: #D1D5DB !important;
+}
+
+/* Match Center Stat Progress Tracks & Away Comparison Bars */
+html.light [data-stat-track="true"] {
+  background-color: #E5E7EB !important;
+}
+
+html.light .stat-bar-away {
+  background-color: #334155 !important;
+}
+
+html.light .stat-bar-away-1 {
+  background-color: #94A3B8 !important;
+}
+
+html.light .stat-bar-away-2 {
+  background-color: #475569 !important;
+}
+
+html.light .stat-bar-away-3 {
+  background-color: #1E293B !important;
+}
+
+/* Standing Table Qualification & Relegation Faded Tints in White Screen Mode */
+html.light [data-standing-zone="ucl"] {
+  background-color: rgba(37, 99, 235, 0.08) !important;
+}
+
+html.light [data-standing-zone="uel"] {
+  background-color: rgba(234, 179, 8, 0.1) !important;
+}
+
+html.light [data-standing-zone="relegation"] {
+  background-color: rgba(239, 68, 68, 0.08) !important;
+}
+
+/* Header & nav border baseline */
+html.light header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *)),
+html.light nav:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *)) {
+  border-color: #E5E5E5 !important;
+}
+
+/* 1. News and other boxes Divider Lines anywhere in the app: #E5E5E5
+   (Includes ALL divide-y / divide-x children for Tailwind v4 compatibility) */
+html.light :is(
+  .divide-y > *,
+  .divide-x > *,
+  .divide-\[\#121212\] > *,
+  .divide-\[\#121212\]\/70 > *,
+  .border-b,
+  .border-t,
+  .border-y,
+  .border-l,
+  .border-r,
+  .border,
+  .border-\[\#121212\],
+  .border-\[\#0A0A0A\],
+  .border-white\/5,
+  .border-white\/10,
+  .border-white\/15,
+  .border-white\/20,
+  .border-white\/25,
+  .border-white\/\[0\.05\],
+  .border-white\/\[0\.06\],
+  .border-white\/\[0\.07\],
+  .border-white\/\[0\.08\]
+):not(:where([data-preserve-dark="true"], [data-preserve-dark="true"] *, [data-admin-panel="true"], [data-admin-panel="true"] *, [data-mfn-exact="true"], [data-mfn-exact="true"] *, .border-\[\#22c55e\], .border-\[\#1f8a4c\]\/80, .border-primary, [class*="border-rose-"])) {
+  border-color: #E5E5E5 !important;
+}
+
+/* 2. Section Split Lines: #E5E7E9 (placed after divider rules so 4px/6px splits win cleanly) */
+html.light :is(
+  .border-b-4,
+  .border-t-4,
+  .border-y-4,
+  .border-t-\[6px\],
+  .border-b-\[6px\]
+):not(:where([data-preserve-dark="true"], [data-preserve-dark="true"] *, [data-admin-panel="true"], [data-admin-panel="true"] *)) {
+  border-color: #E5E7E9 !important;
+}
+
+/* Circular outline icons like FollowFavoriteStep "I have no favorite" */
+html.light .border-white\/85:not(:where([data-preserve-dark="true"], [data-preserve-dark="true"] *, [data-admin-panel="true"], [data-admin-panel="true"] *)) {
+  border-color: #374151 !important;
+}
+
+html.light [data-box-track="true"] {
+  background-color: #E5E5E5 !important;
+}
+
+/* Unselected inputs & filter chips inside Light Mode sheets/headers get crisp borders */
+html.light:not([data-header-style="green"]):not([data-header-style="red"]) header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *)) :is(
+  .bg-\[\#1E1E1E\],
+  .bg-\[\#1a1a1a\],
+  .bg-\[\#1c1c1c\]
+),
+html.light input:not(:where([data-preserve-dark="true"] *, [data-admin-panel="true"] *)),
+html.light textarea:not(:where([data-preserve-dark="true"] *, [data-admin-panel="true"] *)) {
+  border: 1px solid #E5E5E5 !important;
+}
+
+/* 3. All text becomes black (#000000) in White Screen Mode via body inheritance + utility overrides
+   (Preserves dark/colored score badges, ratings, zone rows, and media marked [data-preserve-dark="true"]) */
+html.light :is(
+  .text-white,
+  .text-foreground,
+  .text-muted-foreground,
+  .text-card-foreground,
+  .text-popover-foreground,
+  [class*="text-white/"],
+  [class*="text-foreground/"],
+  [class*="text-gray-"],
+  [class*="text-zinc-"],
+  [class*="text-slate-"],
+  [class*="text-neutral-"]
+):not(:where(
+  [data-preserve-dark="true"],
+  [data-preserve-dark="true"] *,
+  [data-admin-panel="true"],
+  [data-admin-panel="true"] *,
+  [data-mfn-exact="true"],
+  [data-mfn-exact="true"] *,
+  [data-comment-badge="true"],
+  [data-comment-badge="true"] *,
+  [data-active-tab="true"],
+  [data-active-tab="true"] *,
+  [data-accent-color],
+  [data-accent-color] *,
+  [data-text-danger="true"],
+  [data-text-danger="true"] *,
+  [data-verified-badge="true"],
+  [data-verified-badge="true"] *,
+  .text-primary,
+  .text-primary > svg,
+  .text-\[\#22c55e\],
+  .text-\[\#22c55e\] > svg,
+  .text-\[\#16a34a\],
+  .text-\[\#16a34a\] > svg,
+  .text-emerald-400,
+  .text-emerald-400 > svg,
+  .text-emerald-500,
+  .text-emerald-500 > svg,
+  .bg-\[\#16a34a\],
+  .bg-\[\#15803d\],
+  .bg-\[\#dc2626\],
+  .bg-\[\#ef4444\],
+  .bg-\[\#f59e0b\],
+  .bg-\[\#2563eb\],
+  .bg-\[\#383838\],
+  .bg-\[\#64748b\],
+  .bg-\[\#0b4724\],
+  .bg-\[\#10c94f\],
+  .bg-red-600,
+  .bg-emerald-600,
+  .bg-rose-600,
+  .bg-primary,
+  .from-\[\#115e32\],
+  .bg-\[\#16a34a\] *,
+  .bg-\[\#15803d\] *,
+  .bg-\[\#dc2626\] *,
+  .bg-\[\#ef4444\] *,
+  .bg-\[\#f59e0b\] *,
+  .bg-\[\#2563eb\] *,
+  .bg-\[\#383838\] *,
+  .bg-\[\#64748b\] *,
+  .bg-\[\#0b4724\] *,
+  .bg-\[\#10c94f\] *,
+  .bg-red-600 *,
+  .bg-emerald-600 *,
+  .bg-rose-600 *,
+  .bg-primary *,
+  .from-\[\#115e32\] *
+)) {
+  color: #000000 !important;
+}
+
+/* Preserve green text & icons anywhere in White Screen Mode that are green in Dark Mode */
+html.light :is(
+  .text-primary,
+  .text-primary > svg,
+  .text-\[\#22c55e\],
+  .text-\[\#22c55e\] > svg,
+  .text-\[\#16a34a\],
+  .text-\[\#16a34a\] > svg,
+  .text-emerald-400,
+  .text-emerald-400 > svg,
+  .text-emerald-500,
+  .text-emerald-500 > svg
+):not(:where(
+  [data-preserve-dark="true"],
+  [data-preserve-dark="true"] *,
+  [data-admin-panel="true"],
+  [data-admin-panel="true"] *
+)) {
+  color: #16a34a !important;
+}
+
+/* White SVG icons (e.g. Match Events ball, Club Squad position headers, white search icons) become black on White Mode */
+html.light svg:is(.text-white, [class*="text-white/"]):not(:where(
+  [data-preserve-dark="true"],
+  [data-preserve-dark="true"] *,
+  [data-admin-panel="true"],
+  [data-admin-panel="true"] *,
+  [data-comment-badge="true"],
+  [data-comment-badge="true"] *,
+  [data-accent-color],
+  [data-accent-color] *,
+  [data-text-danger="true"],
+  [data-text-danger="true"] *,
+  [data-verified-badge="true"],
+  [data-verified-badge="true"] *,
+  .bg-\[\#16a34a\] *,
+  .bg-\[\#15803d\] *,
+  .bg-\[\#dc2626\] *,
+  .bg-\[\#ef4444\] *,
+  .bg-\[\#f59e0b\] *,
+  .bg-\[\#2563eb\] *,
+  .bg-\[\#383838\] *,
+  .bg-\[\#64748b\] *,
+  .bg-\[\#0b4724\] *,
+  .bg-\[\#10c94f\] *,
+  .bg-red-600 *,
+  .bg-emerald-600 *,
+  .bg-rose-600 *,
+  .bg-primary *,
+  .from-\[\#115e32\] *
+)) {
+  color: #000000 !important;
+}
+
+html.light input:not([data-admin-panel="true"] *)::placeholder,
+html.light textarea:not([data-admin-panel="true"] *)::placeholder {
+  color: rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Keep solid colored buttons & score badges legible white text */
+html.light :is(
+  .bg-\[\#16a34a\],
+  .bg-\[\#15803d\],
+  .bg-\[\#dc2626\],
+  .bg-\[\#ef4444\],
+  .bg-\[\#f59e0b\],
+  .bg-\[\#2563eb\],
+  .bg-\[\#383838\],
+  .bg-\[\#64748b\],
+  .bg-\[\#0b4724\],
+  .bg-\[\#10c94f\],
+  .bg-red-600,
+  .bg-emerald-600,
+  .bg-rose-600,
+  .bg-primary,
+  .from-\[\#115e32\]
+):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *)),
+html.light :is(
+  .bg-\[\#16a34a\],
+  .bg-\[\#15803d\],
+  .bg-\[\#dc2626\],
+  .bg-\[\#ef4444\],
+  .bg-\[\#f59e0b\],
+  .bg-\[\#2563eb\],
+  .bg-\[\#383838\],
+  .bg-\[\#64748b\],
+  .bg-\[\#0b4724\],
+  .bg-\[\#10c94f\],
+  .bg-red-600,
+  .bg-emerald-600,
+  .bg-rose-600,
+  .bg-primary,
+  .from-\[\#115e32\]
+):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *)) * {
+  color: #FFFFFF !important;
+}
+
+/* Active tab indicator underlines stay green in White Screen Mode while text is #000000 */
+html.light .bg-\[\#22c55e\],
+html.light [data-verified-badge="true"] {
+  background-color: #16a34a !important;
+}
+
+html.light [data-verified-badge="true"],
+html.light [data-verified-badge="true"] svg {
+  color: #FFFFFF !important;
+}
+
+/* News card comment count & icon stay vibrant green in BOTH dark & light screen modes */
+[data-comment-badge="true"],
+[data-comment-badge="true"] svg {
+  color: hsl(var(--primary)) !important;
+}
+
+html.light [data-comment-badge="true"],
+html.light [data-comment-badge="true"] svg {
+  color: #16a34a !important;
+}
+
+/* Light-weight news publication timestamp stays crisp & understated in both modes */
+[data-pub-time="true"] {
+  font-weight: 300;
+}
+
+html.light [data-pub-time="true"] {
+  color: rgba(0, 0, 0, 0.58) !important;
+  font-weight: 300 !important;
+}
+
+/* Already-read news box titles clearly decrease in font weight in both dark & light modes */
+[data-read="true"] {
+  font-weight: 300 !important;
+}
+
+html.light [data-read="true"] {
+  color: rgba(0, 0, 0, 0.58) !important;
+  font-weight: 300 !important;
+}
+
+/* Active profile tab & danger text colors remain semantic in White Screen Mode */
+html.light [data-active-tab="true"],
+html.light [data-active-tab="true"] * {
+  color: #16a34a !important;
+}
+
+html.light [data-text-danger="true"],
+html.light [data-text-danger="true"] * {
+  color: #dc2626 !important;
+}
+
+/* Super Computer Prediction & Opta semantic accents in both Dark & White Screen modes */
+[data-accent-color="home"] {
+  color: #fb7185 !important;
+}
+[data-accent-color="away"] {
+  color: #c084fc !important;
+}
+[data-accent-color="green"],
+[data-accent-color="green"] svg {
+  color: #22c55e !important;
+}
+[data-accent-color="gold"],
+[data-accent-color="gold"] svg {
+  color: #facc15 !important;
+}
+
+html.light [data-accent-color="home"] {
+  color: #e11d48 !important;
+}
+html.light [data-accent-color="away"] {
+  color: #7e22ce !important;
+}
+html.light [data-accent-color="green"],
+html.light [data-accent-color="green"] svg {
+  color: #16a34a !important;
+}
+html.light [data-accent-color="gold"],
+html.light [data-accent-color="gold"] svg {
+  color: #ca8a04 !important;
+}
+html.light [data-prediction-top="true"] {
+  background-color: rgba(22, 163, 74, 0.08) !important;
+  border-color: #16a34a !important;
+}
+
+/* ============================================================================
+   HEADER STYLE OPTIONS (Default | Green | Red)
+   Applied globally to all <header> elements and hero [data-app-top-bar="true"]
+   including when White Screen Mode (html.light) is active.
+   Strictly excluded from Admin Panel and Club/Player/Match Center views
+   marked with [data-no-header-tint="true"].
+   ============================================================================ */
+
+html[data-header-style="green"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)),
+html.light[data-header-style="green"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) {
+  background-color: #16a34a !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+html[data-header-style="red"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)),
+html.light[data-header-style="red"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) {
+  background-color: #dc2626 !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+/* Nested horizontal strips inside <header> (e.g. MatchesPage collapsible calendar strip) */
+html[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) > div:is(.bg-\[\#161616\], .bg-\[\#121212\], .bg-\[\#181818\], .bg-\[\#1E1E1E\]),
+html.light[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) > div:is(.bg-\[\#161616\], .bg-\[\#121212\], .bg-\[\#181818\], .bg-\[\#1E1E1E\]),
+html[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) > div:is(.bg-\[\#161616\], .bg-\[\#121212\], .bg-\[\#181818\], .bg-\[\#1E1E1E\]),
+html.light[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) > div:is(.bg-\[\#161616\], .bg-\[\#121212\], .bg-\[\#181818\], .bg-\[\#1E1E1E\]) {
+  background-color: rgba(0, 0, 0, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Every text node & icon inside Green/Red headers becomes pure #FFFFFF */
+html[data-header-style="green"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(
+  div, h1, h2, h3, span, p, button, a, svg, label, strong, small
+):not(:where([data-dropdown-surface="true"], [data-dropdown-surface="true"] *)),
+html.light[data-header-style="green"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(
+  div, h1, h2, h3, span, p, button, a, svg, label, strong, small
+):not(:where([data-dropdown-surface="true"], [data-dropdown-surface="true"] *)),
+html[data-header-style="red"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(
+  div, h1, h2, h3, span, p, button, a, svg, label, strong, small
+):not(:where([data-dropdown-surface="true"], [data-dropdown-surface="true"] *)),
+html.light[data-header-style="red"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(
+  div, h1, h2, h3, span, p, button, a, svg, label, strong, small
+):not(:where([data-dropdown-surface="true"], [data-dropdown-surface="true"] *)) {
+  color: #FFFFFF !important;
+}
+
+/* Subtle pill & tab containers inside colored headers */
+html[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(.bg-\[\#1E1E1E\], .bg-\[\#1a1a1a\], .bg-\[\#1c1c1c\], .bg-\[\#161616\], .bg-secondary, [data-pill-surface="true"]),
+html.light[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(.bg-\[\#1E1E1E\], .bg-\[\#1a1a1a\], .bg-\[\#1c1c1c\], .bg-\[\#161616\], .bg-secondary, [data-pill-surface="true"]),
+html[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(.bg-\[\#1E1E1E\], .bg-\[\#1a1a1a\], .bg-\[\#1c1c1c\], .bg-\[\#161616\], .bg-secondary, [data-pill-surface="true"]),
+html.light[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(.bg-\[\#1E1E1E\], .bg-\[\#1a1a1a\], .bg-\[\#1c1c1c\], .bg-\[\#161616\], .bg-secondary, [data-pill-surface="true"]) {
+  background-color: rgba(0, 0, 0, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
+  color: #FFFFFF !important;
+}
+
+/* Active pills/buttons inside Green header: deep contrast forest pill with white border & white text/icons */
+html[data-header-style="green"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(
+  button.bg-\[\#16a34a\],
+  button.bg-primary,
+  button.bg-\[\#2a2a2a\],
+  button.bg-\[\#242424\],
+  button.text-\[\#22c55e\]
+),
+html.light[data-header-style="green"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(
+  button.bg-\[\#16a34a\],
+  button.bg-primary,
+  button.bg-\[\#2a2a2a\],
+  button.bg-\[\#242424\],
+  button.text-\[\#22c55e\]
+) {
+  background-color: #14532d !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  color: #FFFFFF !important;
+}
+
+/* Active pills/buttons inside Red header: deep contrast crimson pill with white border & white text/icons */
+html[data-header-style="red"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(
+  button.bg-\[\#16a34a\],
+  button.bg-primary,
+  button.bg-\[\#2a2a2a\],
+  button.bg-\[\#242424\],
+  button.text-\[\#22c55e\]
+),
+html.light[data-header-style="red"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) :is(
+  button.bg-\[\#16a34a\],
+  button.bg-primary,
+  button.bg-\[\#2a2a2a\],
+  button.bg-\[\#242424\],
+  button.text-\[\#22c55e\]
+) {
+  background-color: #7f1d1d !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  color: #FFFFFF !important;
+}
+
+/* Red play badge inside Videos/VideoPlayer header stays clearly distinct on Red header */
+html[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) .bg-red-600,
+html.light[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) .bg-red-600 {
+  background-color: rgba(0, 0, 0, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Search inputs inside colored headers keep high-contrast translucent dark field with white text & white icons */
+html[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) input,
+html.light[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) input,
+html[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) input,
+html.light[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) input {
+  background-color: rgba(0, 0, 0, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) input::placeholder,
+html.light[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) input::placeholder,
+html[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) input::placeholder,
+html.light[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) input::placeholder {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+html[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) .relative > svg,
+html.light[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) .relative > svg,
+html[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) .relative > button > svg,
+html.light[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) .relative > button > svg,
+html[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) .relative > svg,
+html.light[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) .relative > svg,
+html[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) .relative > button > svg,
+html.light[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) .relative > button > svg {
+  color: #FFFFFF !important;
+}
+
+/* Prevent Light Mode gray hover backgrounds behind white text on colored headers */
+html[data-header-style="green"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) button:not(:where(.bg-\[\#16a34a\], .bg-primary, .bg-\[\#2a2a2a\], .bg-\[\#242424\], .bg-white)):hover,
+html.light[data-header-style="green"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) button:not(:where(.bg-\[\#16a34a\], .bg-primary, .bg-\[\#2a2a2a\], .bg-\[\#242424\], .bg-white)):hover,
+html[data-header-style="red"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) button:not(:where(.bg-\[\#16a34a\], .bg-primary, .bg-\[\#2a2a2a\], .bg-\[\#242424\], .bg-white)):hover,
+html.light[data-header-style="red"] :is(header, [data-app-top-bar="true"]):not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) button:not(:where(.bg-\[\#16a34a\], .bg-primary, .bg-\[\#2a2a2a\], .bg-\[\#242424\], .bg-white)):hover {
+  background-color: rgba(0, 0, 0, 0.28) !important;
+  color: #FFFFFF !important;
+}
+
+/* Floating dropdowns mounted inside headers (e.g. Stats season menu) keep their own surface contrast */
+html[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) [data-dropdown-surface="true"],
+html[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) [data-dropdown-surface="true"] {
+  background-color: #1E1E1E !important;
+  color: #FFFFFF !important;
+}
+
+html.light[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) [data-dropdown-surface="true"],
+html.light[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) [data-dropdown-surface="true"] {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+html.light[data-header-style="green"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) [data-dropdown-surface="true"] *,
+html.light[data-header-style="red"] header:not(:where([data-admin-panel="true"], [data-admin-panel="true"] *, [data-no-header-tint="true"], [data-no-header-tint="true"] *)) [data-dropdown-surface="true"] * {
+  color: #000000 !important;
+}
+
+@keyframes processing-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(60%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes ball-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mfn-ball-loader-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes splash-m-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-110px, 0, 0) scale(0.92);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(3px, 0, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes splash-ball-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(110px, 0, 0) scale(0.88);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(-3px, 0, 0) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes splash-logo-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes splash-wordmark-write {
+  0% {
+    opacity: 0.15;
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-4px, 0, 0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mfn-reader-enter {
+  from {
+    transform: translate3d(20px, 0, 0);
+    opacity: 0.92;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* Exact Diagonal Header Split */
+.mfn-header-split {
+  background: linear-gradient(112deg, #070707 0%, #070707 60%, #171717 60.15%, #171717 100%);
+  border-bottom: 1px solid #1f1f1f;
+}
+html.light .mfn-header-split {
+  background: linear-gradient(112deg, #ffffff 0%, #ffffff 60%, #f1f5f9 60.15%, #f1f5f9 100%);
+  border-bottom: 1px solid #e5e5e5;
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .animate-processing-bar {
+    animation: processing-bar 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  .animate-ball-spin {
+    animation: ball-spin 2.2s linear infinite;
+  }
+  .animate-splash-m-in {
+    animation: splash-m-in 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-splash-ball-in {
+    animation: splash-ball-in 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-splash-logo-pop {
+    animation: splash-logo-pop 340ms cubic-bezier(0.22, 1, 0.36, 1) 640ms both;
+  }
+  .animate-splash-wordmark-write {
+    animation: splash-wordmark-write 680ms cubic-bezier(0.25, 1, 0.5, 1) 620ms both;
+  }
+  .animate-splash-gold-spin {
+    animation: ball-spin 1.9s linear 1200ms infinite;
+  }
+  .animate-mfn-ball-loader {
+    animation: mfn-ball-loader-spin 0.85s linear infinite;
+    will-change: transform;
+    transform-origin: center;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-mfn-ball-loader {
+      animation-duration: 2.2s;
+    }
+  }
+  .animate-mfn-reader-enter {
+    animation: mfn-reader-enter 150ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .mfn-tap-btn {
+    transition: transform 75ms ease-out, opacity 75ms ease-out;
+  }
+  .mfn-tap-btn:active {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  .mfn-tap-row {
+    transition: opacity 70ms ease-out;
+  }
+  .mfn-tap-row:active {
+    opacity: 0.88;
+  }
+  .article-row-contain {
+    contain: layout style;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "dark": {
+    "markW": 625,
+    "markH": 287,
+    "ballLeftPct": 57.36,
+    "ballTopPct": 18.466898954703833,
+    "ballWidthPct": 32.48,
+    "ballHeightPct": 70.73170731707317
+  },
+  "light": {
+    "markW": 677,
+    "markH": 314,
+    "ballLeftPct": 57.53323485967504,
+    "ballTopPct": 17.67515923566879,
+    "ballWidthPct": 32.93943870014771,
+    "ballHeightPct": 71.01910828025477
+  }
+}
